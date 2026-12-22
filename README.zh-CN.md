@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.27098"><img src="https://img.shields.io/badge/%F0%9F%93%98%20Paper-b53f4c?style=flat-square" alt="📘 Paper" height="23" /></a>
-  <a href="https://arxiv.org/pdf/2612.27098v2"><img src="https://img.shields.io/badge/%F0%9F%93%84%20PDF-b53f4c?style=flat-square" alt="📄 PDF" height="23" /></a>
+  <a href="https://arxiv.org/pdf/2612.27098"><img src="https://img.shields.io/badge/%F0%9F%93%84%20PDF-b53f4c?style=flat-square" alt="📄 PDF" height="23" /></a>
   <a href="https://huggingface.co/Skywalker0410/SkydiveDuo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20HF%20Model-cb8625?style=flat-square" alt="🤗 HF Model" height="23" /></a>
   <a href="https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo"><img src="docs/assets/duocodec/modelscope.svg" alt="ModelScope" height="23" /></a>
   <a href="https://skywalker-yqz.github.io/SkydiveDuo/"><img src="https://img.shields.io/badge/%F0%9F%8C%90%20Project%20Page-367ab5?style=flat-square" alt="🌐 Project Page" height="23" /></a>
@@ -33,11 +33,13 @@
 
 <a id="news"></a>
 
-## 📰 新闻
+## 📰 动态
 
-- **2026-12-22** · [DuoCodec](https://github.com/Skywalker-yqz/DuoCodec) 代码与[编码器权重](weights/README.md)已开源。[Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo) 模型权重已在 [Hugging Face](https://huggingface.co/Skywalker0410/SkydiveDuo) 和 [ModelScope](https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo) 发布。
-- **2026-12-16** · 发布[首版论文](https://arxiv.org/abs/2612.27098v1)、[演示视频](#demo)和[语音试听](#speech-samples)。
-- **2026-12-14** · [项目主页](https://skywalker-yqz.github.io/SkydiveDuo/)上线。
+- **2026-12-22** · [代码已在 GitHub 发布](https://github.com/Skywalker-yqz/DuoCodec)。
+- **2026-12-22** · Skydive Duo 模型权重已在 [Hugging Face](https://huggingface.co/Skywalker0410/SkydiveDuo) 和 [ModelScope](https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo) 发布。
+- **2026-12-16** · [论文已在 arXiv 发布](https://arxiv.org/abs/2612.27098)。
+- **2026-12-16** · [演示视频](#demo)与[语音试听](#speech-samples)已上线。
+- **2026-12-14** · [项目主页已上线](https://skywalker-yqz.github.io/SkydiveDuo/)。
 
 <a id="contents"></a>
 
@@ -52,11 +54,11 @@
 
 ## ✨ Skydive Duo · 论文要点
 
-- **[桥接，而非吞噬](https://arxiv.org/pdf/2612.27098v2#page=10)**<br>
+- **[桥接，而非吞噬](https://arxiv.org/pdf/2612.27098#page=10)**<br>
   基础语言模型获得新感官，无需强行修改权重或直接吸收原始信号。将专用边界接口桥接到冻结的大语言模型上，就能保留主干原有能力，以远低于单体模型的代价获得多模态能力。
-- **[一个大脑，两条历史](https://arxiv.org/pdf/2612.27098v2#page=12)**<br>
+- **[一个大脑，两条历史](https://arxiv.org/pdf/2612.27098#page=12)**<br>
   全双工交互可以通过双历史回路（Duo）实现，无需双主干单体模型。一个冻结的大语言模型与一座共享模态塔，就能以接近一半的适配开销，同时聆听、静默思考和说话。
-- **[可微的潜在桥接框架](https://arxiv.org/pdf/2612.27098v2#page=15)**<br>
+- **[可微的潜在桥接框架](https://arxiv.org/pdf/2612.27098#page=15)**<br>
   用可微的潜在桥接框架替代单体模型对信号的直接吸收和离散文本封装，可以保留推理先验、连续语义带宽以及穿过冻结层的精确端到端梯度，使轻量的桥接专家超越更大的单体模型。
 
 <a id="demo"></a>
@@ -83,7 +85,7 @@
 
 ## 🚀 快速开始
 
-克隆仓库后，从仓库根目录运行命令。以下为 Linux、Python 3.10 的 CPU 环境。编码和格式校验均可独立运行，无需语言模型或波形解码器。
+以下命令使用 Linux、Python 3.10 和 Git LFS。仓库随附编码器权重，编码和校验音码无需语言模型或波形解码器。
 
 ```bash
 git lfs install
@@ -100,11 +102,15 @@ python -m duo_codec verify
 mkdir -p local outputs
 ```
 
-先用一组示例音码检查格式，无需准备音频。预期结果为 `1` 组、`5` 个音码、`120` 毫秒。
+用一个[五码分组](#format)检查格式，无需音频文件或解码器。
 
 ```bash
 printf '%s\n' '[12,13,1050,1051,1052]' > outputs/group.json
 python -m duo_codec validate outputs/group.json
+```
+
+```json
+{"codec": "DuoCodec", "groups": 1, "codes": 5, "duration_ms": 120}
 ```
 
 <a id="weights"></a>
@@ -124,10 +130,10 @@ python -m duo_codec verify --weights weights
 
 | 任务 | 本地输入 | 输出 |
 | --- | --- | --- |
-| `verify` | 编码器权重 | SHA-256 摘要 |
-| `encode` | PCM16 WAV 和编码器权重 | 一维本地音码 JSON 数组 |
-| `validate` | 音码数组、EditX 回复或双工时间线 | 分组数、音码数和时长 |
-| `decode` | 合法 JSON、stepvocoder、flow 和 HiFT 权重 | 24 kHz 单声道 PCM16 WAV |
+| [`verify`](#weights) | 编码器权重 | SHA-256 摘要 |
+| [`encode`](#encode) | PCM16 WAV 和编码器权重 | 一维本地音码 JSON 数组 |
+| [`validate`](#formats) | 音码数组、EditX 回复或双工时间线 | 分组数、音码数和时长 |
+| [`decode`](#decode) | 合法 JSON、stepvocoder、flow 和 HiFT 权重 | 24 kHz 单声道 PCM16 WAV |
 
 编码器在 CPU 上使用 FP32，在 CUDA 上使用 FP16。已有兼容 CUDA 环境时，保留当前 PyTorch，安装其余[依赖](requirements.txt)，再为 `encode` 或 `decode` 添加 `--device cuda:0`。不同设备之间的逐码一致性尚未验证。
 
@@ -148,7 +154,7 @@ python -m duo_codec validate outputs/codes.json
 
 ## 🧩 五码格式
 
-[论文附录 A.2](https://arxiv.org/pdf/2612.27098v2#page=21) 中的全分辨率方案每 **120 毫秒** 包含五个 24 毫秒时隙。请保留原始本地 ID，无需叠加文本词表偏移。
+[论文附录 A.2](https://arxiv.org/pdf/2612.27098#page=21) 中的全分辨率方案每 **120 毫秒** 包含五个 24 毫秒时隙。请保留原始本地 ID，无需叠加文本词表偏移。
 
 | 槽位 | 1 | 2 | 3 | 4 | 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -156,13 +162,25 @@ python -m duo_codec validate outputs/codes.json
 | 取值 | 0–1023 | 0–1023 | 1024–5119 | 1024–5119 | 1024–5119 |
 | 示例 | 12 | 13 | 1050 | 1051 | 1052 |
 
-[解码器](duo_codec/decoder.py)在内部将 `[a,b,c,d,e]` 映射为 `[(a,c+1),(b,d+1),(1024,e+1)]`。三个双码本位置对应六帧 Mel 和 **2,880 个采样点**。Audio MoT 输出的 `acoustic-25hz` 双码缺少两个语言码，需要独立的纯声学解码器。
+[解码器](duo_codec/decoder.py)在内部将 `[a,b,c,d,e]` 映射为 `[(a,c+1),(b,d+1),(1024,e+1)]`。三个双码本位置对应六帧 Mel 和 **2,880 个采样点**。
+
+<a id="formats"></a>
+
+### 📥 支持的 JSON 输入
+
+| 来源 | `validate` 和 `decode` 接收的内容 |
+|:---|:---|
+| [WAV 编码器](#encode) | 一维音码数组，至少包含一个完整分组 |
+| [EditX](#editx) | 回复对象，`codes` 数组非空，每五个音码一组 |
+| [双工探测](#timeline) | 时间线对象，`tick_ms` 为 120，`ticks` 的每个周期含五个音码，静音时用 `[]`。 |
+
+[Audio MoT](https://github.com/Skywalker-yqz/SkydiveDuo#audio-mot) 输出 `acoustic-25hz` 成对声学码，需要独立的纯声学码解码器。
 
 <a id="timeline"></a>
 
 ## ⏱️ 全双工时间线
 
-[Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo#duplex) 的 16 kHz 听端编码器输出连续特征。发声门控开启时，说话流输出 DuoCodec 音码。门控关闭时输出 `[]`，四条流的历史继续推进。`bridging-duo speech probe` 生成的时间线可直接交给 `validate` 或 `decode`。
+[Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo#duplex) 的 16 kHz 听端编码器输出连续特征。发声门控开启时，说话流输出 DuoCodec 音码。门控关闭时输出 `[]`，四条流的历史继续推进。
 
 <p align="center"><img src="docs/assets/duocodec/duplex.png" alt="Skydive Duo 的听、思考、回复和发声在同一条时间线上同步推进" width="100%" /></p>
 
@@ -190,6 +208,9 @@ python -m duo_codec validate outputs/timeline.json
 
 取 `encode` 输出的第一组音码作为前缀。总步数包含前缀，因此 `--steps 50` 会在五个输入音码之后再续写九组。总步数需大于前缀长度，并取五的倍数。
 
+<details>
+<summary>🧩 提取五个音码作为前缀并用 EditX 续写</summary>
+
 ```bash
 python - <<'PY'
 import json
@@ -202,6 +223,8 @@ PY
     --prefix ../DuoCodec/outputs/prefix.json --steps 50 --output ../DuoCodec/outputs/reply.json)
 python -m duo_codec validate outputs/reply.json
 ```
+
+</details>
 
 <a id="decode"></a>
 
@@ -226,13 +249,13 @@ python -m duo_codec decode outputs/codes.json --decoder "$DUO_DECODER" --output 
 | `--seed 0` | 播放时的采样随机种子 |
 | `--causal-flow FILE` | 可选的兼容 SafeTensors 因果 flow 权重，仍需配套 HiFT 权重。 |
 
-本接口按完整语句离线合成。[论文延迟实验](https://arxiv.org/pdf/2612.27098v2#page=11)使用的专用因果权重未随此仓库发布。
+本接口按完整语句离线合成。[论文延迟实验](https://arxiv.org/pdf/2612.27098#page=11)使用的专用因果权重未随此仓库发布。
 
 <a id="api"></a>
 
 ## 🐍 Python 接口
 
-Python 接口接收由完整分组组成的非空一维音码列表。按[播放说明](#decode)配置环境后，从仓库根目录运行。返回的波形为一维 float32 数组。
+向 `decode()` 传入按完整分组排列的一维音码列表。若输入是[含停顿的时间线](#timeline)，用[命令行](duo_codec/__main__.py)解码可保留静音时长。按[播放说明](#decode)配置环境后，从仓库根目录运行下例，返回一维 float32 波形。
 
 ```python
 import os
@@ -259,7 +282,11 @@ OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python -m unittest discover -v
 
 ## 📚 开发文档
 
-[Python 接口](duo_codec/README.md) · [编码器](duo_codec/encoder.py) · [解码器](duo_codec/decoder.py) · [命令行](duo_codec/__main__.py) · [权重](weights/README.md) · [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo)
+| 指南 | 内容 |
+|:---|:---|
+| [编码器](duo_codec/encoder.py) · [权重](weights/README.md) | 波形预处理、音码预测与权重校验 |
+| [命令行](duo_codec/__main__.py) · [Python 接口](duo_codec/README.md) | JSON 输入格式、离线播放与 Python 调用 |
+| [解码器](duo_codec/decoder.py) · [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo#codec) | 码本映射与模型输出播放 |
 
 <a id="citation"></a>
 

@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.27098"><img src="https://img.shields.io/badge/%F0%9F%93%98%20Paper-b53f4c?style=flat-square" alt="📘 Paper" height="23" /></a>
-  <a href="https://arxiv.org/pdf/2612.27098v2"><img src="https://img.shields.io/badge/%F0%9F%93%84%20PDF-b53f4c?style=flat-square" alt="📄 PDF" height="23" /></a>
+  <a href="https://arxiv.org/pdf/2612.27098"><img src="https://img.shields.io/badge/%F0%9F%93%84%20PDF-b53f4c?style=flat-square" alt="📄 PDF" height="23" /></a>
   <a href="https://huggingface.co/Skywalker0410/SkydiveDuo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20HF%20Model-cb8625?style=flat-square" alt="🤗 HF Model" height="23" /></a>
   <a href="https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo"><img src="docs/assets/duocodec/modelscope.svg" alt="ModelScope" height="23" /></a>
   <a href="https://skywalker-yqz.github.io/SkydiveDuo/"><img src="https://img.shields.io/badge/%F0%9F%8C%90%20Project%20Page-367ab5?style=flat-square" alt="🌐 Project Page" height="23" /></a>
@@ -35,9 +35,11 @@
 
 ## 📰 News
 
-- **2026-12-22** · We released [DuoCodec](https://github.com/Skywalker-yqz/DuoCodec) with its [encoder weights](weights/README.md). [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo) checkpoints are available on [Hugging Face](https://huggingface.co/Skywalker0410/SkydiveDuo) and [ModelScope](https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo).
-- **2026-12-16** · The [first preprint](https://arxiv.org/abs/2612.27098v1), [demo video](#demo), and [speech samples](#speech-samples) are available.
-- **2026-12-14** · The [project page](https://skywalker-yqz.github.io/SkydiveDuo/) is live.
+- **2026-12-22** · [Code released on GitHub](https://github.com/Skywalker-yqz/DuoCodec).
+- **2026-12-22** · Skydive Duo weights released on [Hugging Face](https://huggingface.co/Skywalker0410/SkydiveDuo) and [ModelScope](https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo).
+- **2026-12-16** · [Paper released on arXiv](https://arxiv.org/abs/2612.27098).
+- **2026-12-16** · [Demo video](#demo) and [speech samples](#speech-samples) released.
+- **2026-12-14** · [Project webpage released](https://skywalker-yqz.github.io/SkydiveDuo/).
 
 <a id="contents"></a>
 
@@ -52,11 +54,11 @@
 
 ## ✨ Skydive Duo · Takeaways
 
-- **[Bridge, Don’t Swallow](https://arxiv.org/pdf/2612.27098v2#page=10)**<br>
+- **[Bridge, Don’t Swallow](https://arxiv.org/pdf/2612.27098#page=10)**<br>
   Foundation language models need neither brute-force weight mutation nor raw signal ingestion to gain new senses, because bridging specialized boundary interfaces onto a frozen LLM unlocks lossless-backbone multimodal competence at a fraction of monolithic cost.
-- **[One Brain, Dual Histories](https://arxiv.org/pdf/2612.27098v2#page=12)**<br>
+- **[One Brain, Dual Histories](https://arxiv.org/pdf/2612.27098#page=12)**<br>
   Full-duplex interaction is a dual-history circuit (Duo) rather than a dual-backbone monolith, allowing one frozen LLM and one shared modality tower to listen, think silently, and speak concurrently at nearly half the adaptation footprint.
-- **[The Differentiable Latent Harness](https://arxiv.org/pdf/2612.27098v2#page=15)**<br>
+- **[The Differentiable Latent Harness](https://arxiv.org/pdf/2612.27098#page=15)**<br>
   Replacing monolithic swallowing and discrete text wrappers with a differentiable latent harness preserves reasoning priors, continuous semantic bandwidth, and exact end-to-end gradients across frozen layers, enabling compact bridged specialists to surpass monolithic scale.
 
 <a id="demo"></a>
@@ -83,7 +85,7 @@
 
 ## 🚀 Quick Start
 
-Run these commands from the repository root after cloning. The Linux CPU setup uses Python 3.10. The encoder and validator work without a language model or a waveform decoder.
+Start on Linux with Python 3.10 and Git LFS. The repository includes the encoder weights. You can encode a WAV and validate its codes without a language model or a waveform decoder.
 
 ```bash
 git lfs install
@@ -100,11 +102,15 @@ python -m duo_codec verify
 mkdir -p local outputs
 ```
 
-Check one group without supplying audio. The validator should report `1` group, `5` codes and `120` ms.
+Validate one [five-code group](#format) without a WAV or a decoder.
 
 ```bash
 printf '%s\n' '[12,13,1050,1051,1052]' > outputs/group.json
 python -m duo_codec validate outputs/group.json
+```
+
+```json
+{"codec": "DuoCodec", "groups": 1, "codes": 5, "duration_ms": 120}
 ```
 
 <a id="weights"></a>
@@ -124,10 +130,10 @@ python -m duo_codec verify --weights weights
 
 | Task | Local inputs | Output |
 | --- | --- | --- |
-| `verify` | Encoder weights | SHA-256 digest |
-| `encode` | PCM16 WAV + encoder weights | Flat JSON array of local IDs |
-| `validate` | Code array, EditX reply, or duplex timeline | Group count, code count and duration |
-| `decode` | Valid JSON + stepvocoder + flow and HiFT weights | 24 kHz mono PCM16 WAV |
+| [`verify`](#weights) | Encoder weights | SHA-256 digest |
+| [`encode`](#encode) | PCM16 WAV + encoder weights | Flat JSON array of local IDs |
+| [`validate`](#formats) | Code array, EditX reply, or duplex timeline | Group count, code count and duration |
+| [`decode`](#decode) | Valid JSON + stepvocoder + flow and HiFT weights | 24 kHz mono PCM16 WAV |
 
 Encoding runs in FP32 on CPU and FP16 on CUDA. To use an existing CUDA environment, keep its compatible PyTorch build, install the remaining [dependencies](requirements.txt), and pass `--device cuda:0` to `encode` or `decode`. Exact agreement between devices is unverified.
 
@@ -148,7 +154,7 @@ The model chooses the final group, so the reconstructed duration can differ from
 
 ## 🧩 Five-Code Format
 
-The [full-resolution schedule in Appendix A.2](https://arxiv.org/pdf/2612.27098v2#page=21) uses five 24 ms slots per **120 ms** tick. Keep the raw local IDs without adding a text-vocabulary offset.
+The [full-resolution schedule in Appendix A.2](https://arxiv.org/pdf/2612.27098#page=21) uses five 24 ms slots per **120 ms** tick. Keep the raw local IDs without adding a text-vocabulary offset.
 
 | Slot | 1 | 2 | 3 | 4 | 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -156,13 +162,25 @@ The [full-resolution schedule in Appendix A.2](https://arxiv.org/pdf/2612.27098v
 | Range | 0–1023 | 0–1023 | 1024–5119 | 1024–5119 | 1024–5119 |
 | Example | 12 | 13 | 1050 | 1051 | 1052 |
 
-The [decoder](duo_codec/decoder.py) maps `[a,b,c,d,e]` to `[(a,c+1),(b,d+1),(1024,e+1)]` internally. These three positions yield six Mel frames and **2,880 samples**. Audio MoT’s `acoustic-25hz` pairs lack the two linguistic codes and require a separate acoustic-only decoder.
+The [decoder](duo_codec/decoder.py) maps `[a,b,c,d,e]` to `[(a,c+1),(b,d+1),(1024,e+1)]` internally. These three positions yield six Mel frames and **2,880 samples**.
+
+<a id="formats"></a>
+
+### 📥 Supported JSON inputs
+
+| Source | Input to `validate` and `decode` |
+|:---|:---|
+| [WAV encoder](#encode) | A flat array of one or more complete groups |
+| [EditX](#editx) | A reply object with a nonempty `codes` array in groups of five |
+| [Duplex probe](#timeline) | A timeline object with `tick_ms: 120` and a `ticks` array. Each tick has five IDs or `[]` for silence. |
+
+[Audio MoT](https://github.com/Skywalker-yqz/SkydiveDuo#audio-mot) emits `acoustic-25hz` pairs. These require a separate acoustic-only decoder.
 
 <a id="timeline"></a>
 
 ## ⏱️ Full-Duplex Timeline
 
-In [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo#duplex), the 16 kHz listening tower supplies continuous features. The speaking stream emits DuoCodec IDs when the gate opens. A closed gate emits `[]` while all four histories advance. The timeline from `bridging-duo speech probe` can go straight to `validate` or `decode`.
+In [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo#duplex), the 16 kHz listening tower supplies continuous features. The speaking stream emits DuoCodec IDs when the gate opens. A closed gate emits `[]` while all four histories advance.
 
 <p align="center"><img src="docs/assets/duocodec/duplex.png" alt="Skydive Duo listening, thinking, replying and speaking on a synchronized timeline" width="100%" /></p>
 
@@ -190,6 +208,9 @@ Clone [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo#quick-start) bes
 
 Use the first group from `encode` as a prefix. The total budget includes the prefix, so `--steps 50` continues five input IDs for nine more groups. Choose a multiple of five greater than the prefix length.
 
+<details>
+<summary>🧩 Extract a five-code prefix and continue it with EditX</summary>
+
 ```bash
 python - <<'PY'
 import json
@@ -202,6 +223,8 @@ PY
     --prefix ../DuoCodec/outputs/prefix.json --steps 50 --output ../DuoCodec/outputs/reply.json)
 python -m duo_codec validate outputs/reply.json
 ```
+
+</details>
 
 <a id="decode"></a>
 
@@ -226,13 +249,13 @@ Use `outputs/reply.json` or `outputs/timeline.json` in place of `outputs/codes.j
 | `--seed 0` | Sampling seed for playback |
 | `--causal-flow FILE` | A compatible SafeTensors flow override. HiFT weights are still required. |
 
-This interface renders complete utterances offline. The specialized causal weights used for the [paper’s latency measurements](https://arxiv.org/pdf/2612.27098v2#page=11) are separate from this release.
+This interface renders complete utterances offline. The specialized causal weights used for the [paper’s latency measurements](https://arxiv.org/pdf/2612.27098#page=11) are separate from this release.
 
 <a id="api"></a>
 
 ## 🐍 Python API
 
-The Python interface accepts complete, nonempty groups as a flat list. After [setting up playback](#decode), run the following from the repository root. The returned waveform is a one-dimensional float32 array.
+Pass a flat list of complete groups to `decode()`. For a [timeline with pauses](#timeline), use the [CLI](duo_codec/__main__.py) so silent ticks retain their duration. After [setting up playback](#decode), run this example from the repository root. It returns a one-dimensional float32 waveform.
 
 ```python
 import os
@@ -259,7 +282,11 @@ OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python -m unittest discover -v
 
 ## 📚 Developer Guides
 
-[Python API](duo_codec/README.md) · [Encoder](duo_codec/encoder.py) · [Decoder](duo_codec/decoder.py) · [CLI](duo_codec/__main__.py) · [Weights](weights/README.md) · [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo)
+| Guide | What it covers |
+|:---|:---|
+| [Encoder](duo_codec/encoder.py) · [Weights](weights/README.md) | Waveform preprocessing, code prediction and weight verification |
+| [CLI](duo_codec/__main__.py) · [Python API](duo_codec/README.md) | Accepted JSON formats, offline playback and Python calls |
+| [Decoder](duo_codec/decoder.py) · [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo#codec) | Codebook mapping and playback of model outputs |
 
 <a id="citation"></a>
 
